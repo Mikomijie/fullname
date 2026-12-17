@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { sections, useNotes } from "../../../../../lib/store";
+import { sections, setProgress, useNotes } from "../../../../../lib/store";
 import type { Question } from "../../../../../lib/types";
 import Practice from "../../../../try/Practice";
 import Screen, { Missing } from "../../../Screen";
 
-// Questions on one chapter, asked after it has been taught.
+// Questions on one chunk, asked after it has been taught.
 export default function Ask() {
   const { id, section } = useParams<{ id: string; section: string }>();
   const notes = useNotes(id);
@@ -23,7 +23,7 @@ export default function Ask() {
   useEffect(() => {
     if (!notes || !current) return;
     // Saved questions are reused, so the daily AI limit lasts longer.
-    const key = `fm:q:${notes.key}:${section}`;
+    const key = `fm:q4:${notes.key}:${section}`;
     try {
       const saved = localStorage.getItem(key);
       if (saved) return setQuestions(JSON.parse(saved));
@@ -48,12 +48,13 @@ export default function Ask() {
     <Screen>
       <Link href={`/notes/${id}/${section}`} className="study-link study-back">Back to the lesson</Link>
       {questions.length > 0 ? (
-        <>
-          <Practice key={section} questions={questions} />
-          <Link href={following ? `/notes/${id}/${following.chunk.id}` : `/notes/${id}`} className="study-link">
-            {following ? "Go to the next chapter" : "Back to all chapters"}
-          </Link>
-        </>
+        <Practice
+          key={section}
+          questions={questions}
+          all={`/notes/${id}`}
+          onward={following ? { href: `/notes/${id}/${following.chunk.id}`, label: `Next chunk: ${following.title}` } : { href: `/notes/${id}`, label: "See your chapters" }}
+          onFinished={() => setProgress(notes.key, section, "done")}
+        />
       ) : problem ? (
         <>
           <p role="alert" className="study-problem">{problem}</p>
@@ -65,3 +66,5 @@ export default function Ask() {
     </Screen>
   );
 }
+
+

@@ -1,14 +1,50 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { Question } from "../../lib/types";
 
-// One question at a time: answer, see the marks, then write it again.
-export default function Practice({ questions }: { questions: Question[] }) {
+type Onward = { href: string; label: string };
+type Props = { questions: Question[]; onward: Onward; all: string; onFinished: () => void };
+
+// One question at a time: answer, see the marks, then write it again. A summary ends the chunk.
+export default function Practice({ questions, onward, all, onFinished }: Props) {
   const [index, setIndex] = useState(0);
-  return <Card key={index} q={questions[index]} number={index + 1} total={questions.length} next={() => setIndex((index + 1) % questions.length)} />;
+  const [scores, setScores] = useState<number[]>([]);
+  const [finished, setFinished] = useState(false);
+  const total = questions.reduce((n, q) => n + q.points.length, 0);
+
+  if (finished) {
+    return (
+      <section className="study-card done-card">
+        <span className="done-tick" aria-hidden="true">&#10003;</span>
+        <h2 role="status">Chunk done</h2>
+        <p>You got {scores.reduce((n, s) => n + (s ?? 0), 0)} of {total} marks.</p>
+        <Link href={onward.href} className="btn gold">{onward.label}</Link>
+        <div className="study-actions">
+          <button type="button" className="study-link" onClick={() => { setIndex(0); setFinished(false); }}>Answer them again</button>
+          <Link href={all} className="study-link">All chapters</Link>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <Card
+      key={index}
+      q={questions[index]}
+      number={index + 1}
+      total={questions.length}
+      marked={(score) => setScores((old) => { const list = [...old]; list[index] = score; return list; })}
+      next={() => {
+        if (index < questions.length - 1) return setIndex(index + 1);
+        setFinished(true);
+        onFinished();
+      }}
+    />
+  );
 }
 
-function Card({ q, number, total, next }: { q: Question; number: number; total: number; next: () => void }) {
+function Card({ q, number, total, next, marked }: { q: Question; number: number; total: number; next: () => void; marked: (score: number) => void }) {
   const [text, setText] = useState("");
   const [covered, setCovered] = useState<boolean[] | null>(null);
   const [first, setFirst] = useState<number | null>(null);
@@ -20,6 +56,7 @@ function Card({ q, number, total, next }: { q: Question; number: number; total: 
   const score = covered?.filter(Boolean).length ?? 0;
 
   function show(result: boolean[]) {
+    marked(result.filter(Boolean).length);
     setCovered(result);
     if (first === null) setFirst(result.filter(Boolean).length);
   }
@@ -50,8 +87,14 @@ function Card({ q, number, total, next }: { q: Question; number: number; total: 
         <div className="study-meta"><span>{again ? "Write it again" : `Question ${number} of ${total}`}</span><span>{marks} marks</span></div>
         <h2>{q.question}</h2>
         {again && !covered && <p className="study-hint">The notes are hidden now. Write the whole answer.</p>}
-        <label htmlFor="answer" className="study-label">Your answer</label>
-        <textarea id="answer" rows={4} maxLength={2000} placeholder="Write it in your own words" value={text} disabled={busy || covered !== null} onChange={(e) => setText(e.target.value)} />
+        {covered ? (
+          text.trim() && <p className="study-said"><b>You wrote:</b> {text}</p>
+        ) : (
+          <>
+            <label htmlFor="answer" className="study-label">Your answer</label>
+            <textarea id="answer" rows={3} maxLength={2000} placeholder="Write it in your own words" value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
+          </>
+        )}
         {!covered && (
           <div className="study-actions">
             <button type="button" className="study-check" disabled={busy || !text.trim()} onClick={check}>{busy ? "Marking..." : "Check my marks"}</button>
@@ -78,7 +121,7 @@ function Card({ q, number, total, next }: { q: Question; number: number; total: 
           </ul>
           <div className="study-actions">
             {score < marks && <button type="button" className="study-check" onClick={writeAgain}>Write it again</button>}
-            <button type="button" className="study-next" onClick={next}>Next question</button>
+            <button type="button" className="study-next" onClick={next}>{number < total ? "Next question" : "Finish this chunk"}</button>
           </div>
         </section>
       )}

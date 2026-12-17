@@ -123,7 +123,7 @@ export default function Welcome() {
           {step === 2 && (<>
             <section className="w-drop">
               <h2>Add your first PDF</h2>
-              <p>Typed notes, up to 4 MB.</p>
+              <p>Typed notes, up to 30 MB.</p>
               <label className="btn dark">
                 Choose a PDF
                 <input type="file" accept="application/pdf" onChange={(e) => e.target.files?.[0] && finish(e.target.files[0])} />
@@ -140,3 +140,4 @@ export default function Welcome() {
     </div>
   );
 }
+

@@ -2,17 +2,17 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { sections, useNotes } from "../../../../lib/store";
-import type { Idea } from "../../../../lib/types";
+import { sections, setProgress, useNotes } from "../../../../lib/store";
+import type { Lesson } from "../../../../lib/types";
 import Screen, { Missing } from "../../Screen";
 
-// The teaching screen: one idea at a time, before any question.
+// The lesson: every passage of the chunk in order, each with a quick check.
 export default function Learn() {
   const { id, section } = useParams<{ id: string; section: string }>();
   const notes = useNotes(id);
-  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
   const [at, setAt] = useState(0);
-  const [way, setWay] = useState<"" | "simpler" | "example">("");
+  const [pick, setPick] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
   const [tries, setTries] = useState(0);
 
@@ -22,11 +22,18 @@ export default function Learn() {
 
   useEffect(() => {
     if (!notes || !current) return;
-    // A lesson is written once, then reused.
-    const key = `fm:l:${notes.key}:${section}`;
+    setProgress(notes.key, section, "started");
+    // A lesson is written once, then reused. The student comes back to where they stopped.
+    const key = `fm:l4:${notes.key}:${section}`;
+    const open = (found: Lesson) => {
+      let spot = 0;
+      try { spot = Number(localStorage.getItem(`fm:at4:${notes.key}:${section}`)) || 0; } catch {}
+      setAt(Math.min(spot, found.passages.length));
+      setLesson(found);
+    };
     try {
       const saved = localStorage.getItem(key);
-      if (saved) return setIdeas(JSON.parse(saved));
+      if (saved) return open(JSON.parse(saved));
     } catch {}
     const stop = new AbortController();
     setProblem("");
@@ -34,8 +41,8 @@ export default function Learn() {
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
-        setIdeas(body.ideas);
-        try { localStorage.setItem(key, JSON.stringify(body.ideas)); } catch {}
+        try { localStorage.setItem(key, JSON.stringify(body)); } catch {}
+        open(body);
       })
       .catch((e) => { if (!stop.signal.aborted) setProblem((e as Error).message); });
     return () => stop.abort();
@@ -44,38 +51,67 @@ export default function Learn() {
   if (notes === undefined) return <Screen><p role="status">Opening your notes...</p></Screen>;
   if (!current) return <Screen><Missing /></Screen>;
 
-  const idea = ideas[at];
-  const go = (n: number) => { setAt(n); setWay(""); };
+  const total = lesson?.passages.length ?? 0;
+  const p = lesson?.passages[at];
+  const answered = !p?.question || pick !== null;
+
+  function go(n: number) {
+    setAt(n);
+    setPick(null);
+    try { localStorage.setItem(`fm:at4:${notes!.key}:${section}`, String(n)); } catch {}
+    window.scrollTo(0, 0);
+  }
 
   return (
     <Screen>
       <Link href={`/notes/${id}`} className="study-link study-back">All chapters</Link>
       <div>
         <h1 className="title">{current.title}</h1>
-        <p className="study-hint">Part {number + 1} of {list.length}{idea ? `, idea ${at + 1} of ${ideas.length}` : ""}</p>
+        <p className="study-hint">Chunk {number + 1} of {list.length}{p ? `, passage ${at + 1} of ${total}` : ""}</p>
       </div>
 
-      {idea ? (
+      {lesson ? (
         <>
-          <div className="bars" aria-hidden="true">{ideas.map((_, i) => <span key={i} className={i <= at ? "on" : ""} />)}</div>
-          <section className="study-card">
-            <h2>{idea.title}</h2>
-            <p className="lesson">{way === "simpler" ? idea.simpler : idea.plain}</p>
-            <blockquote className="source"><span>From your notes, page {idea.page}</span><mark>{idea.quote}</mark></blockquote>
-            {way === "example" && <div className="example"><b>Not from your notes</b>{idea.example}</div>}
-            <div className="chips" role="group" aria-label="Explain it another way">
-              <button type="button" aria-pressed={way === "simpler"} onClick={() => setWay(way === "simpler" ? "" : "simpler")}>Say it simpler</button>
-              <button type="button" aria-pressed={way === "example"} onClick={() => setWay(way === "example" ? "" : "example")}>Give me an example</button>
+          <progress className="meter" max={total} value={at} aria-label="Passages read" />
+          {p ? (
+            <div className="split">
+              <blockquote className="source" key={at}><span>Your notes, page {p.page}</span>{p.text}</blockquote>
+              <div className="teach">
+                <section className="study-card">
+                  <b className="study-label">In simple words</b>
+                  <p className="lesson">{p.plain || "Read this one carefully. It has no explanation yet."}</p>
+                  {p.word && <p className="study-hint"><b>{p.word}</b>: {p.meaning}</p>}
+                </section>
+                {p.question && (
+                  <section className="study-card">
+                    <h2>{p.question}</h2>
+                    <div className="options">
+                      {p.options.map((option, i) => (
+                        <button key={option} type="button" aria-pressed={pick === i} className={pick === i ? (i === p.answer ? "right" : "wrong") : ""} onClick={() => setPick(i)}>{option}</button>
+                      ))}
+                    </div>
+                    {pick === p.answer && <p role="status" className="yes">Yes, that is it.</p>}
+                    {pick !== null && pick !== p.answer && (
+                      <div role="status" className="example"><b>Not yet. Another way to see it</b>{p.example} <small>This example is not from your notes.</small></div>
+                    )}
+                  </section>
+                )}
+                <div className="study-actions">
+                  <button type="button" className="study-link" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
+                  <button type="button" className="study-check" disabled={!answered} onClick={() => go(at + 1)}>{at < total - 1 ? "Next passage" : "Finish the lesson"}</button>
+                </div>
+              </div>
             </div>
-          </section>
-          <div className="study-actions">
-            <button type="button" className="study-link" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
-            {at < ideas.length - 1 ? (
-              <button type="button" className="study-check" onClick={() => go(at + 1)}>I get it, next</button>
-            ) : (
-              <Link href={`/notes/${id}/${section}/practice`} className="btn gold">Now ask me</Link>
-            )}
-          </div>
+          ) : (
+            <section className="study-card">
+              <h2>Before you write, remember</h2>
+              <ul className="found">{lesson.recap.map((line) => <li key={line}>{line}</li>)}</ul>
+              <div className="study-actions">
+                <Link href={`/notes/${id}/${section}/practice`} className="btn gold">Now ask me</Link>
+                <button type="button" className="study-link" onClick={() => go(0)}>Read it again</button>
+              </div>
+            </section>
+          )}
         </>
       ) : problem ? (
         <>

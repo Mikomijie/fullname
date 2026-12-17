@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { takeFile } from "../../lib/handoff";
+import { MAX_MB, readNotes } from "../../lib/read";
 import { saveNotes, sections } from "../../lib/store";
 import type { Chapter } from "../../lib/types";
 import Screen from "../notes/Screen";
@@ -24,11 +25,7 @@ export default function AddNotes() {
     setFound(null);
     setMessage("Reading your PDF...");
     try {
-      const form = new FormData();
-      form.set("file", pdf);
-      const res = await fetch("/api/upload", { method: "POST", body: form });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
+      const body = await readNotes(pdf);
       const id = saveNotes(pdf, body.pageCount, body.chapters);
       setFound({ id, name: pdf.name.replace(/\.pdf$/i, ""), pageCount: body.pageCount, chapters: body.chapters });
       setMessage("");
@@ -58,6 +55,7 @@ export default function AddNotes() {
   }, []);
 
   const parts = found ? sections({ ...found, key: "" }) : [];
+  const skipped = found ? found.chapters[0].fromPage - 1 : 0;
 
   return (
     <Screen>
@@ -68,12 +66,19 @@ export default function AddNotes() {
 
       {found ? (
         <section className="study-card">
-          <h2 role="status">{parts.length === 1 ? "1 part" : `${parts.length} parts`} found in {found.name}</h2>
-          <ol className="found">{parts.map((s) => <li key={s.chunk.id}>{s.title}</li>)}</ol>
+          <h2 role="status">{found.name} is ready</h2>
+          <p className="study-hint">
+            {found.chapters.length === 1 ? "1 chapter" : `${found.chapters.length} chapters`}, {parts.length === 1 ? "1 short chunk" : `${parts.length} short chunks`}.
+            {skipped > 0 && ` We skipped the first ${skipped === 1 ? "page" : `${skipped} pages`} (cover and contents).`}
+          </p>
           <div className="study-actions">
             <Link href={`/notes/${found.id}/${parts[0].chunk.id}`} className="btn gold">Start learning</Link>
+            <Link href={`/notes/${found.id}`} className="study-link">See all chapters</Link>
             <button type="button" className="study-link" onClick={() => setFound(null)}>Choose another file</button>
           </div>
+          <ol className="outline">
+            {found.chapters.map((c) => <li key={c.id}><b>{c.title}</b><span>{c.chunks.length === 1 ? "1 chunk" : `${c.chunks.length} chunks`}</span></li>)}
+          </ol>
         </section>
       ) : (
         <section
@@ -88,7 +93,7 @@ export default function AddNotes() {
             <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m-5 5l5-5 5 5M4 20h16" /></svg>
           </span>
           <b>Drop your PDF here</b>
-          <span className="study-hint">A typed PDF, up to 4 MB</span>
+          <span className="study-hint">A typed PDF, up to {MAX_MB} MB</span>
           <label className="btn dark">
             Choose a PDF
             <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
@@ -99,14 +104,14 @@ export default function AddNotes() {
 
       <p role="status">{message}</p>
 
-      <ol className="how">
+      {!found && <ol className="how">
         {STEPS.map(([title, text], i) => (
           <li key={title}>
             <i>{i + 1}</i>
             <div><b>{title}</b><span>{text}</span></div>
           </li>
         ))}
-      </ol>
+      </ol>}
     </Screen>
   );
 }

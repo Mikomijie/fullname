@@ -34,7 +34,7 @@ export function sections(notes: Notes): Section[] {
       const to = chunk.pages[chunk.pages.length - 1].page;
       return {
         chunk,
-        title: c.chunks.length > 1 ? `${c.title}, part ${i + 1}` : c.title,
+        title: (chunk.title && !c.title.startsWith(chunk.title) ? chunk.title : "") || (c.chunks.length > 1 ? `${c.title}, part ${i + 1}` : c.title),
         pages: from === to ? `Page ${from}` : `Pages ${from} to ${to}`,
       };
     }),
@@ -55,4 +55,16 @@ export function useSavedNotes(): Notes[] | undefined {
     setList([...found.values()]);
   }, []);
   return list;
+}
+
+
+export type Progress = "new" | "started" | "done";
+
+export function getProgress(key: string, chunkId: string): Progress {
+  try { return (localStorage.getItem(`fm:p:${key}:${chunkId}`) as Progress) || "new"; } catch { return "new"; }
+}
+
+export function setProgress(key: string, chunkId: string, to: Progress) {
+  if (getProgress(key, chunkId) === "done") return;
+  try { localStorage.setItem(`fm:p:${key}:${chunkId}`, to); } catch {}
 }
