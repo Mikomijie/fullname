@@ -153,8 +153,8 @@ export default function Landing() {
           <header className="bar">
             <span className="brand"><Logo arc="#0a3538" />full marks</span>
             <nav className="links">
-              <Link href="/try">Log in</Link>
-              <Link href="/try" className="btn small gold">Get started</Link>
+              <Link href="/login">Log in</Link>
+              <Link href="/signup" className="btn small gold">Get started</Link>
             </nav>
           </header>
 
@@ -168,7 +168,7 @@ export default function Landing() {
                 ))}
               </h1>
               <p>Turn your class notes into theory practice. Write an answer, see the marks you earned, and try again until it is yours.</p>
-              <div><Link href="/try" className="btn light">Get started</Link></div>
+              <div><Link href="/signup" className="btn light">Get started</Link></div>
             </div>
 
             <div className="demo">
@@ -266,7 +266,7 @@ export default function Landing() {
           <div className="words-end">
             <h2>No rush. <span className="serif">No red crosses.</span></h2>
             <p>A missing point is just an empty box. Try as often as you need.</p>
-            <Link href="/try" className="btn dark">Get started</Link>
+            <Link href="/signup" className="btn dark">Get started</Link>
           </div>
           <div className="tries">
             <Try name="First try" marks={1} className="try one" />
@@ -284,3 +284,5 @@ export default function Landing() {
     </>
   );
 }
+
+
