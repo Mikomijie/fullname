@@ -2,41 +2,53 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { takeFile } from "../../lib/handoff";
-import Practice from "./Practice";
-import type { Chapter, Chunk, Question } from "../../lib/types";
+import { saveNotes, sections } from "../../lib/store";
+import type { Chapter } from "../../lib/types";
+import Screen from "../notes/Screen";
 
-export default function Try() {
-  const [file, setFile] = useState("");
-  const [chapters, setChapters] = useState<Chapter[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [picked, setPicked] = useState("");
+type Found = { id: string; name: string; pageCount: number; chapters: Chapter[] };
+
+const STEPS = [
+  ["We read your pages", "Only what is in your notes is used."],
+  ["You learn a chapter", "One idea at a time, with the page it came from."],
+  ["Then you write it", "Your answer is marked point by point."],
+];
+
+export default function AddNotes() {
+  const [found, setFound] = useState<Found | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function send(url: string, init: RequestInit) {
-    const res = await fetch(url, { method: "POST", ...init });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
-    return body;
-  }
-
   async function upload(pdf: File) {
     setBusy(true);
+    setFound(null);
     setMessage("Reading your PDF...");
-    setChapters([]);
-    setQuestions([]);
-    setPicked("");
     try {
       const form = new FormData();
       form.set("file", pdf);
-      const body = await send("/api/upload", { body: form });
-      setFile(`${pdf.name}:${pdf.size}`);
-      setChapters(body.chapters);
-      setMessage(`${body.pageCount} pages. Pick a section.`);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
+      const id = saveNotes(pdf, body.pageCount, body.chapters);
+      setFound({ id, name: pdf.name.replace(/\.pdf$/i, ""), pageCount: body.pageCount, chapters: body.chapters });
+      setMessage("");
     } catch (e) {
       setMessage((e as Error).message);
     }
     setBusy(false);
+  }
+
+  async function sample() {
+    setBusy(true);
+    setMessage("Opening the sample notes...");
+    try {
+      const res = await fetch("/biology-notes.pdf");
+      if (!res.ok) throw new Error();
+      await upload(new File([await res.blob()], "biology-notes.pdf", { type: "application/pdf" }));
+    } catch {
+      setMessage("The sample did not open. Try again.");
+      setBusy(false);
+    }
   }
 
   // A PDF picked on the welcome screen is read straight away.
@@ -45,69 +57,56 @@ export default function Try() {
     if (pdf) upload(pdf);
   }, []);
 
-  async function open(chunk: Chunk) {
-    setPicked(chunk.id);
-    setQuestions([]);
-    // Saved questions are reused, so the daily AI limit lasts longer.
-    const key = `fm:q:${file}:${chunk.id}`;
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        setQuestions(JSON.parse(saved));
-        return setMessage("");
-      }
-    } catch {}
-    setBusy(true);
-    setMessage("Writing questions from your notes...");
-    try {
-      const body = await send("/api/questions", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chunk }) });
-      setQuestions(body.questions);
-      setMessage("");
-      try { localStorage.setItem(key, JSON.stringify(body.questions)); } catch {}
-    } catch (e) {
-      setMessage((e as Error).message);
-    }
-    setBusy(false);
-  }
+  const parts = found ? sections({ ...found, key: "" }) : [];
 
   return (
-    <div className="study">
-      <header><Link href="/" className="brand">full marks</Link></header>
-      <main>
-        {questions.length > 0 ? (
-          <>
-            <button type="button" className="study-link study-back" onClick={() => setQuestions([])}>Back to sections</button>
-            <Practice key={picked} questions={questions} />
-          </>
-        ) : (
-          <>
-            <section className="study-card">
-              <h1>Add your notes</h1>
-              <p>A typed PDF, up to 4 MB.</p>
-              <label className="btn dark">
-                Choose a PDF
-                <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-              </label>
-            </section>
+    <Screen>
+      <div>
+        <h1 className="title">Add your notes</h1>
+        <p className="study-hint">We split them into chapters and teach you one at a time.</p>
+      </div>
 
-            {/* The message sits above the list so it is never missed. */}
-            <p role="status">{message}</p>
+      {found ? (
+        <section className="study-card">
+          <h2 role="status">{parts.length === 1 ? "1 part" : `${parts.length} parts`} found in {found.name}</h2>
+          <ol className="found">{parts.map((s) => <li key={s.chunk.id}>{s.title}</li>)}</ol>
+          <div className="study-actions">
+            <Link href={`/notes/${found.id}/${parts[0].chunk.id}`} className="btn gold">Start learning</Link>
+            <button type="button" className="study-link" onClick={() => setFound(null)}>Choose another file</button>
+          </div>
+        </section>
+      ) : (
+        <section
+          className="drop"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (!busy && e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]);
+          }}
+        >
+          <span className="drop-icon">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m-5 5l5-5 5 5M4 20h16" /></svg>
+          </span>
+          <b>Drop your PDF here</b>
+          <span className="study-hint">A typed PDF, up to 4 MB</span>
+          <label className="btn dark">
+            Choose a PDF
+            <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          </label>
+          <button type="button" className="study-link" disabled={busy} onClick={sample}>Try it with sample biology notes</button>
+        </section>
+      )}
 
-            {chapters.length > 0 && (
-              <div className="study-sections">
-                {chapters.flatMap((c) =>
-                  c.chunks.map((chunk, i) => (
-                    <button key={chunk.id} type="button" disabled={busy} aria-pressed={picked === chunk.id} onClick={() => open(chunk)}>
-                      <b>{c.title}{c.chunks.length > 1 ? `, part ${i + 1}` : ""}</b>
-                      <span>{chunk.pages[0].page === chunk.pages[chunk.pages.length - 1].page ? `Page ${chunk.pages[0].page}` : `Pages ${chunk.pages[0].page} to ${chunk.pages[chunk.pages.length - 1].page}`}</span>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+      <p role="status">{message}</p>
+
+      <ol className="how">
+        {STEPS.map(([title, text], i) => (
+          <li key={title}>
+            <i>{i + 1}</i>
+            <div><b>{title}</b><span>{text}</span></div>
+          </li>
+        ))}
+      </ol>
+    </Screen>
   );
 }

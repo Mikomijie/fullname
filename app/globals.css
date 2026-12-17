@@ -255,3 +255,49 @@ footer .brand { font-size: 22px; }
 .study-points i.got { background: var(--marigold); border: 1.5px solid var(--ink); }
 .study-points blockquote { margin: 6px 0 0; padding: 10px 14px; font-size: 15px; background: #fff; border: 1.5px solid #cfc8b4; border-radius: 14px; }
 .study-points blockquote span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* chapter list and reading */
+.study-sections a { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); text-decoration: none; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 18px; }
+.study-page { align-self: stretch; }
+.study-page b { font-size: 13px; color: var(--muted); }
+.study-page p { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* menu, add notes and lesson */
+.title { font-size: 30px; letter-spacing: -0.05em; line-height: 1.15; }
+.menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 8px; padding: 10px 12px; background: var(--teal); }
+.menu a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 16px; color: #fff8e8; font-size: 13px; font-weight: 700; text-decoration: none; }
+.menu a[aria-current="page"] { background: var(--marigold); color: var(--ink); }
+.study.app main { width: 100%; padding-bottom: 110px; }
+@media (min-width: 900px) {
+  .study.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+  .study.app header { grid-area: 1 / 1; padding: 24px 18px 22px; }
+  .menu { position: static; grid-area: 2 / 1; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 0 18px; }
+  .menu a { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 14px; font-size: 16px; }
+  .study.app main { grid-area: 1 / 2 / 3 / 3; align-self: start; max-width: 780px; padding: 28px 40px 48px; }
+}
+.drop { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 40px 20px; background: var(--card); border: 2px dashed var(--ink); border-radius: 26px; }
+.drop b { font-size: 21px; }
+.drop-icon { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--marigold); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 4px 4px 0 var(--ink); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop label { cursor: pointer; }
+.drop label:focus-within { outline: 3px solid var(--marigold); outline-offset: 2px; }
+.found { margin: 0; padding-left: 20px; font-weight: 700; line-height: 2; }
+.how { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.how li { flex: 1 1 200px; display: flex; gap: 10px; align-items: flex-start; }
+.how i { flex: none; width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--teal); color: #fff8e8; font-style: normal; font-weight: 800; font-size: 14px; }
+.how b { display: block; font-size: 15px; }
+.how span { font-size: 14px; color: var(--muted); }
+.bars { display: flex; gap: 6px; }
+.bars span { flex: 1; height: 9px; border: 1.5px solid var(--ink); border-radius: 99px; }
+.bars span.on { background: var(--marigold); }
+.lesson { font-size: 18px; line-height: 1.65; }
+.source { align-self: stretch; margin: 0; padding: 12px 14px; font-size: 15px; line-height: 1.7; background: #fff; border: 1.5px solid #cfc8b4; border-radius: 14px; }
+.source span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.source mark { background: #fbe8b8; color: inherit; }
+.example { align-self: stretch; padding: 12px 16px; background: #e2efed; border-radius: 14px; }
+.example b { display: block; font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--marigold); }
+.study-link:disabled { visibility: hidden; }
+.study a.study-link { display: inline-flex; align-items: center; }
