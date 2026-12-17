@@ -146,6 +146,12 @@ export function toChapters(raw: Page[]): Chapter[] {
     }
   }
   const length = (list: Page[]) => list.reduce((n, p) => n + p.text.length, 0);
+  // Second check for front pages: nothing called preface or contents is a chapter,
+  // and a little text sitting before chapter 1 is the cover and its friends.
+  const one = parts.findIndex((p) => /^(chapter\s+|unit\s+)?1(?![.\d])/i.test(p.title));
+  const whole = parts.reduce((n, p) => n + length(p.pages), 0);
+  if (one > 0 && parts.slice(0, one).reduce((n, p) => n + length(p.pages), 0) < whole * 0.15) parts.splice(0, one);
+  for (let i = parts.length - 1; i >= 0; i--) if (parts.length > 1 && FRONT.test(parts[i].title)) parts.splice(i, 1);
   if (parts.length > 1 && length(parts[0].pages) < 500) {
     const cover = parts.shift()!;
     parts[0].pages = [...cover.pages.map((p) => ({ ...p, heads: [] })), ...parts[0].pages];
@@ -158,3 +164,4 @@ export function toChapters(raw: Page[]): Chapter[] {
     chunks: toChunks(`c${i + 1}`, part.pages),
   }));
 }
+

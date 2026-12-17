@@ -363,3 +363,51 @@ details.chapter { display: block; background: var(--card); border: 2px solid var
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 18px; }
   .split .source { align-self: start; position: sticky; top: 14px; max-height: calc(100vh - 40px); overflow: auto; }
 }
+
+/* write then compare, and other ways to explain */
+.tick { flex: none; width: 34px; height: 34px; font: inherit; font-weight: 800; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+.tick[aria-pressed="true"] { background: var(--marigold); }
+.in-steps { margin: 0; padding-left: 34px; }
+
+/* contents list */
+.resume { display: grid; gap: 2px; padding: 16px 20px; color: #fff8e8; background: var(--teal); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; }
+.resume span { font-size: 13px; font-weight: 700; color: var(--marigold); }
+.resume b { font-size: 21px; line-height: 1.25; letter-spacing: -0.03em; }
+.resume em { font-style: normal; font-size: 13px; opacity: .85; }
+.contents { border-top: 2px solid var(--ink); }
+.contents details { border-bottom: 1.5px solid #cfc8b4; }
+.contents summary { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px; padding: 14px 0; cursor: pointer; list-style: none; }
+.contents summary::-webkit-details-marker { display: none; }
+.contents i { grid-row: 1 / 3; align-self: start; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; background: var(--card); border: 2px solid var(--ink); border-radius: 11px; }
+.contents [open] i { background: var(--marigold); }
+.contents summary b { line-height: 1.3; }
+.contents summary span { font-size: 13px; color: var(--muted); }
+.contents progress { grid-column: 2 / 4; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: #ded7c3; }
+.contents progress::-webkit-progress-bar { background: #ded7c3; }
+.contents progress::-webkit-progress-value { background: var(--teal); }
+.contents progress::-moz-progress-bar { background: var(--teal); }
+.contents ol { list-style: none; margin: 0 0 14px 16px; padding: 0; border-left: 2px solid var(--ink); }
+.contents li { position: relative; padding-left: 30px; }
+.contents li::before { content: ""; position: absolute; left: -7px; top: 19px; width: 8px; height: 8px; background: var(--card); border: 2px solid var(--ink); border-radius: 99px; }
+.contents li.started::before { background: var(--marigold); }
+.contents li.done::before { background: var(--teal); }
+.contents li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.contents li a span { grid-column: 1; font-size: 13px; color: var(--muted); }
+.contents li em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-size: 13px; font-weight: 700; color: var(--teal); }
+
+/* notes laid out again, and the phone switch */
+.source { white-space: normal; }
+.study.app .source span { margin-bottom: 8px; }
+.source h3 { margin: 14px 0 6px; font-size: 15px; line-height: 1.35; }
+.source p { margin: 0 0 10px; }
+.source p.bullet { position: relative; padding-left: 18px; }
+.source p.bullet::before { content: ""; position: absolute; left: 3px; top: .65em; width: 6px; height: 6px; background: var(--ink); border-radius: 99px; }
+.switch { display: flex; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; }
+.switch button { flex: 1; min-height: 40px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--teal); color: #fff8e8; }
+@media (max-width: 1099px) {
+  .split.show-explain .source, .split.show-notes .teach { display: none; }
+}
+@media (min-width: 1100px) {
+  .switch { display: none; }
+}

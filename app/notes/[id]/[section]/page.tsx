@@ -3,18 +3,26 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sections, setProgress, useNotes } from "../../../../lib/store";
+import { tidy } from "../../../../lib/titles";
 import type { Lesson } from "../../../../lib/types";
 import Screen, { Missing } from "../../Screen";
+import Check from "./Check";
+import Explain from "./Explain";
+import NoteText from "./NoteText";
 
-// The lesson: every passage of the chunk in order, each with a quick check.
+// The lesson: every passage of the chunk in order, each with a short theory question.
 export default function Learn() {
   const { id, section } = useParams<{ id: string; section: string }>();
   const notes = useNotes(id);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [at, setAt] = useState(0);
-  const [pick, setPick] = useState<number | null>(null);
+  const [missed, setMissed] = useState<string[] | null>(null);
+  const [again, setAgain] = useState<Record<number, string[]>>({});
   const [problem, setProblem] = useState("");
   const [tries, setTries] = useState(0);
+  // Small screens show one side at a time.
+  const [side, setSide] = useState<"explain" | "notes">("explain");
+  const [touch, setTouch] = useState<{ x: number; y: number } | null>(null);
 
   const list = notes ? sections(notes) : [];
   const number = list.findIndex((s) => s.chunk.id === section);
@@ -24,11 +32,12 @@ export default function Learn() {
     if (!notes || !current) return;
     setProgress(notes.key, section, "started");
     // A lesson is written once, then reused. The student comes back to where they stopped.
-    const key = `fm:l4:${notes.key}:${section}`;
+    const key = `fm:l5:${notes.key}:${section}`;
     const open = (found: Lesson) => {
       let spot = 0;
-      try { spot = Number(localStorage.getItem(`fm:at4:${notes.key}:${section}`)) || 0; } catch {}
+      try { spot = Number(localStorage.getItem(`fm:at5:${notes.key}:${section}`)) || 0; } catch {}
       setAt(Math.min(spot, found.passages.length));
+      try { setAgain(JSON.parse(localStorage.getItem(`fm:miss5:${notes.key}:${section}`) ?? "{}")); } catch {}
       setLesson(found);
     };
     try {
@@ -53,12 +62,20 @@ export default function Learn() {
 
   const total = lesson?.passages.length ?? 0;
   const p = lesson?.passages[at];
-  const answered = !p?.question || pick !== null;
+  const answered = !p?.question || missed !== null;
+  const review = Object.values(again).flat();
 
   function go(n: number) {
+    // What was not ticked comes back at the end of the lesson.
+    if (missed) {
+      const kept = { ...again, [at]: missed };
+      setAgain(kept);
+      try { localStorage.setItem(`fm:miss5:${notes!.key}:${section}`, JSON.stringify(kept)); } catch {}
+    }
     setAt(n);
-    setPick(null);
-    try { localStorage.setItem(`fm:at4:${notes!.key}:${section}`, String(n)); } catch {}
+    setMissed(null);
+    setSide("explain");
+    try { localStorage.setItem(`fm:at5:${notes!.key}:${section}`, String(n)); } catch {}
     window.scrollTo(0, 0);
   }
 
@@ -66,7 +83,7 @@ export default function Learn() {
     <Screen>
       <Link href={`/notes/${id}`} className="study-link study-back">All chapters</Link>
       <div>
-        <h1 className="title">{current.title}</h1>
+        <h1 className="title">{tidy(current.title).name}</h1>
         <p className="study-hint">Chunk {number + 1} of {list.length}{p ? `, passage ${at + 1} of ${total}` : ""}</p>
       </div>
 
@@ -74,38 +91,42 @@ export default function Learn() {
         <>
           <progress className="meter" max={total} value={at} aria-label="Passages read" />
           {p ? (
-            <div className="split">
-              <blockquote className="source" key={at}><span>Your notes, page {p.page}</span>{p.text}</blockquote>
-              <div className="teach">
-                <section className="study-card">
-                  <b className="study-label">In simple words</b>
-                  <p className="lesson">{p.plain || "Read this one carefully. It has no explanation yet."}</p>
-                  {p.word && <p className="study-hint"><b>{p.word}</b>: {p.meaning}</p>}
-                </section>
-                {p.question && (
-                  <section className="study-card">
-                    <h2>{p.question}</h2>
-                    <div className="options">
-                      {p.options.map((option, i) => (
-                        <button key={option} type="button" aria-pressed={pick === i} className={pick === i ? (i === p.answer ? "right" : "wrong") : ""} onClick={() => setPick(i)}>{option}</button>
-                      ))}
-                    </div>
-                    {pick === p.answer && <p role="status" className="yes">Yes, that is it.</p>}
-                    {pick !== null && pick !== p.answer && (
-                      <div role="status" className="example"><b>Not yet. Another way to see it</b>{p.example} <small>This example is not from your notes.</small></div>
-                    )}
-                  </section>
-                )}
-                <div className="study-actions">
-                  <button type="button" className="study-link" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
-                  <button type="button" className="study-check" disabled={!answered} onClick={() => go(at + 1)}>{at < total - 1 ? "Next passage" : "Finish the lesson"}</button>
+            <>
+              <div className="switch" role="group" aria-label="What to show">
+                <button type="button" aria-pressed={side === "explain"} onClick={() => setSide("explain")}>Explanation</button>
+                <button type="button" aria-pressed={side === "notes"} onClick={() => setSide("notes")}>Your notes</button>
+              </div>
+              <div
+                className={`split show-${side}`}
+                onTouchStart={(e) => setTouch({ x: e.touches[0].clientX, y: e.touches[0].clientY })}
+                onTouchEnd={(e) => {
+                  if (!touch) return;
+                  const x = e.changedTouches[0].clientX - touch.x;
+                  const y = e.changedTouches[0].clientY - touch.y;
+                  if (Math.abs(x) > 70 && Math.abs(x) > Math.abs(y) * 2) setSide(x < 0 ? "notes" : "explain");
+                }}
+              >
+                <blockquote className="source" key={at}><span>Your notes, page {p.page}</span><NoteText text={p.text} /></blockquote>
+                <div className="teach">
+                  <Explain key={`e${at}`} passage={p} />
+                  {p.question && <Check key={`c${at}`} passage={p} onMissed={setMissed} />}
+                  <div className="study-actions">
+                    <button type="button" className="study-link" disabled={at === 0} onClick={() => go(at - 1)}>Back</button>
+                    <button type="button" className="study-check" disabled={!answered} onClick={() => go(at + 1)}>{at < total - 1 ? "Next passage" : "Finish the lesson"}</button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
             <section className="study-card">
               <h2>Before you write, remember</h2>
               <ul className="found">{lesson.recap.map((line) => <li key={line}>{line}</li>)}</ul>
+              {review.length > 0 && (
+                <>
+                  <b className="study-label">Look at these again</b>
+                  <ul className="found">{review.map((line, i) => <li key={i}>{line}</li>)}</ul>
+                </>
+              )}
               <div className="study-actions">
                 <Link href={`/notes/${id}/${section}/practice`} className="btn gold">Now ask me</Link>
                 <button type="button" className="study-link" onClick={() => go(0)}>Read it again</button>

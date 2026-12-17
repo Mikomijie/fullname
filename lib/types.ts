@@ -4,7 +4,7 @@ export type Chapter = { id: string; title: string; fromPage: number; toPage: num
 export type Point = { point: string; quote: string; page: number };
 export type Question = { question: string; command: string; points: Point[] };
 export type Passage = {
-  page: number; text: string; plain: string; word: string; meaning: string;
-  question: string; options: string[]; answer: number; example: string;
+  page: number; text: string; plain: string; simpler: string; steps: string[]; example: string;
+  word: string; meaning: string; question: string; points: Point[];
 };
 export type Lesson = { passages: Passage[]; recap: string[] };

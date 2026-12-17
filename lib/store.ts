@@ -12,7 +12,7 @@ export function saveNotes(file: File, pageCount: number, chapters: Chapter[]): s
   const id = `${file.name.replace(/[^a-z0-9]/gi, "").slice(0, 20).toLowerCase()}-${file.size}`;
   const notes = { id, key: `${file.name}:${file.size}`, name: file.name.replace(/\.pdf$/i, ""), pageCount, chapters };
   memory.set(id, notes);
-  try { localStorage.setItem(`fm:notes:${id}`, JSON.stringify(notes)); } catch {}
+  try { localStorage.setItem(`fm:notes2:${id}`, JSON.stringify(notes)); } catch {}
   return id;
 }
 
@@ -21,7 +21,7 @@ export function useNotes(id: string): Notes | null | undefined {
   const [notes, setNotes] = useState<Notes | null | undefined>(undefined);
   useEffect(() => {
     let found = memory.get(id) ?? null;
-    try { found = found ?? JSON.parse(localStorage.getItem(`fm:notes:${id}`) ?? "null"); } catch {}
+    try { found = found ?? JSON.parse(localStorage.getItem(`fm:notes2:${id}`) ?? "null"); } catch {}
     setNotes(found);
   }, [id]);
   return notes;
@@ -47,7 +47,7 @@ export function useSavedNotes(): Notes[] | undefined {
     const found = new Map(memory);
     try {
       for (const k of Object.keys(localStorage)) {
-        if (!k.startsWith("fm:notes:")) continue;
+        if (!k.startsWith("fm:notes2:")) continue;
         const notes: Notes = JSON.parse(localStorage.getItem(k)!);
         found.set(notes.id, notes);
       }
@@ -68,3 +68,4 @@ export function setProgress(key: string, chunkId: string, to: Progress) {
   if (getProgress(key, chunkId) === "done") return;
   try { localStorage.setItem(`fm:p:${key}:${chunkId}`, to); } catch {}
 }
+
