@@ -1,12 +1,15 @@
-export const metadata = { title: "Full Marks" };
+import "./globals.css";
+
+export const metadata = {
+  title: "Full Marks",
+  description: "Theory practice from your own class notes.",
+};
 export const viewport = { width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", maxWidth: 680, margin: "0 auto", padding: 16, lineHeight: 1.5 }}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
