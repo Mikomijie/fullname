@@ -167,6 +167,20 @@ export default function Landing() {
 
       <section className="band light">
         <div className="calm">
+          <div className="try one" aria-hidden="true">
+            <b>First try</b>
+            <div className="point"><span className="box"><i>&#10003;</i></span>Water moves</div>
+            <div className="point"><span className="box" />Through a membrane</div>
+            <div className="point"><span className="box" />More to less</div>
+            <strong>1 of 3 marks</strong>
+          </div>
+          <div className="try two" aria-hidden="true">
+            <b>Second try</b>
+            <div className="point"><span className="box"><i>&#10003;</i></span>Water moves</div>
+            <div className="point"><span className="box"><i>&#10003;</i></span>Through a membrane</div>
+            <div className="point"><span className="box"><i>&#10003;</i></span>More to less</div>
+            <strong>3 of 3 marks</strong>
+          </div>
           <h2>No rush. <em>No red crosses.</em></h2>
           <p>A missing point is just an empty box. Try as often as you need.</p>
           <Link href="/try" className="btn big gold">Get started</Link>
@@ -182,3 +196,4 @@ export default function Landing() {
     </>
   );
 }
+
