@@ -200,3 +200,19 @@ footer .brand { font-size: 22px; }
 .auth-form form > .btn { margin-top: 6px; }
 .switch { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 15px; }
 .switch a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
+
+/* smaller step cards on desktop */
+@media (min-width: 961px) {
+  .marigold { padding-top: 56px; padding-bottom: 64px; }
+  .marigold h2 { max-width: none; font-size: 40px; }
+  .marigold .lead { margin-top: 12px; font-size: 17px; }
+  .steps { margin-top: 32px; gap: 20px; }
+  .steps li { border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); }
+  .steps li:nth-child(even) { margin-top: 28px; }
+  .steps figure { padding: 10px 8px 4px; }
+  .steps figure svg { height: 110px; }
+  .steps div { padding: 12px 14px 14px; }
+  .steps h3 { font-size: 15px; gap: 8px; }
+  .steps .num { width: 24px; height: 24px; font-size: 13px; }
+  .steps p { margin-top: 6px; font-size: 13.5px; }
+}
