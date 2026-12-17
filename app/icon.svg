@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Full Marks</title>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#f2c14e" stroke="#211e17" stroke-width="4"/>
+  <g fill="none" stroke="#211e17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 26l10 10 21-21" stroke-width="8"/>
+    <path d="M17 46h30M20 54h24" stroke-width="4"/>
+  </g>
+</svg>
