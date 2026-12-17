@@ -216,3 +216,42 @@ footer .brand { font-size: 22px; }
   .steps .num { width: 24px; height: 24px; font-size: 13px; }
   .steps p { margin-top: 6px; font-size: 13.5px; }
 }
+
+/* study screen */
+.study header { background: var(--teal); padding: 14px 20px; }
+.study header .brand { font-size: 22px; }
+.study main { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+.study-card { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 5px 5px 0 var(--ink); padding: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.study-card h1 { font-size: 30px; letter-spacing: -0.04em; }
+.study-card h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.03em; }
+.study-card small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.study-card label { cursor: pointer; }
+.study-card input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.study-card label:focus-within { outline: 3px solid var(--marigold); outline-offset: 2px; }
+.study-sections { display: flex; flex-direction: column; gap: 10px; }
+.study-sections button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 18px; cursor: pointer; }
+.study-sections button[aria-pressed="true"] { background: var(--marigold); }
+.study-sections button:disabled { cursor: wait; }
+.study-sections span { font-size: 14px; color: var(--muted); }
+
+/* answering and marks */
+.study-meta { align-self: stretch; display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.study-label { font-size: 14px; font-weight: 700; }
+.study-card textarea { width: 100%; padding: 12px 16px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1.5px solid #8c8675; border-radius: 14px; resize: vertical; }
+.study-actions { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.study-check, .study-next { min-height: 48px; padding: 0 24px; font: inherit; font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; }
+.study-check { background: var(--marigold); color: var(--ink); }
+.study-next { background: var(--ink); color: #fff8e8; }
+.study-check:disabled { opacity: .55; cursor: default; }
+.study-link { min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 700; color: var(--teal); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.study-back { align-self: flex-start; }
+.study-hint { font-size: 14px; color: var(--muted); }
+.study-problem { color: #8a2c0d; font-weight: 500; }
+.study-problem:empty { display: none; }
+.study-points { list-style: none; margin: 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: 14px; }
+.study-points li { display: flex; gap: 12px; align-items: flex-start; }
+.study-points li > div { flex: 1; min-width: 0; }
+.study-points i { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1.5px dashed #8c8675; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; }
+.study-points i.got { background: var(--marigold); border: 1.5px solid var(--ink); }
+.study-points blockquote { margin: 6px 0 0; padding: 10px 14px; font-size: 15px; background: #fff; border: 1.5px solid #cfc8b4; border-radius: 14px; }
+.study-points blockquote span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }

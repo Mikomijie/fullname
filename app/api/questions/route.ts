@@ -1,0 +1,23 @@
+import { z } from "zod";
+import { generateQuestions } from "../../../lib/generate";
+import { AiError } from "../../../lib/llm";
+
+export const maxDuration = 120;
+
+const Body = z.object({
+  chunk: z.object({
+    id: z.string(),
+    pages: z.array(z.object({ page: z.number(), text: z.string() })).min(1).max(40),
+  }),
+});
+
+export async function POST(req: Request) {
+  try {
+    const { chunk } = Body.parse(await req.json());
+    if (chunk.pages.reduce((n, p) => n + p.text.length, 0) > 9000) throw new AiError("That section is too long.", 413);
+    return Response.json({ questions: await generateQuestions(chunk) });
+  } catch (e) {
+    const status = e instanceof AiError ? e.status : 400;
+    return Response.json({ error: (e as Error).message }, { status });
+  }
+}

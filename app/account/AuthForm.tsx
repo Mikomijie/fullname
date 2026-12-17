@@ -32,7 +32,7 @@ export default function AuthForm({ signup }: { signup: boolean }) {
     setBusy(false);
     if (error) return setMessage(error.message);
     if (!data.session) return setMessage("We couldn't sign you in. That email may already have an account.");
-    window.location.assign("/try");
+    window.location.assign(data.user?.user_metadata?.onboarded ? "/try" : "/welcome");
   }
 
   async function signOut() {
@@ -113,3 +113,4 @@ export default function AuthForm({ signup }: { signup: boolean }) {
     </div>
   );
 }
+
