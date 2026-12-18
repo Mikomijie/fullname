@@ -141,8 +141,18 @@ export default function Learn() {
           <Link href={`/notes/${id}/${section}/practice`} className="study-link">Skip to the questions</Link>
         </>
       ) : (
-        <p role="status">Preparing your lesson...</p>
+        <section className="study-card" role="status">
+          <h2>Getting your lesson ready</h2>
+          <ol className="rd-steps">
+            <li data-s="done"><i /><span><b>Read your pages</b><small>Only your notes are used.</small></span></li>
+            <li data-s="doing"><i /><span><b>Finding the main ideas</b><small>This is the slow part.</small></span></li>
+            <li data-s="wait"><i /><span><b>Writing them in plain words</b><small>Each one points back to its page.</small></span></li>
+          </ol>
+          <div className="rd-skel" aria-hidden="true"><i style={{ width: "40%" }} /><i /><i style={{ width: "92%" }} /><i style={{ width: "70%" }} /></div>
+          <p className="study-hint">About 10 seconds the first time. Next time this lesson opens straight away.</p>
+        </section>
       )}
     </Screen>
   );
 }
+

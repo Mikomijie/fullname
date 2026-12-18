@@ -7,6 +7,11 @@ import type { Question } from "../../../../../lib/types";
 import Practice from "../../../../try/Practice";
 import Screen, { Missing } from "../../../Screen";
 
+// Past questions the student pasted in, so the new ones sound like their lecturer's.
+function pastQuestions(key: string): string {
+  try { return localStorage.getItem(`fm:past:${key}`) ?? ""; } catch { return ""; }
+}
+
 // Questions on one chunk, asked after it has been taught.
 export default function Ask() {
   const { id, section } = useParams<{ id: string; section: string }>();
@@ -23,14 +28,14 @@ export default function Ask() {
   useEffect(() => {
     if (!notes || !current) return;
     // Saved questions are reused, so the daily AI limit lasts longer.
-    const key = `fm:q4:${notes.key}:${section}`;
+    const key = `fm:q5:${notes.key}:${section}:${pastQuestions(notes.key).length}`;
     try {
       const saved = localStorage.getItem(key);
       if (saved) return setQuestions(JSON.parse(saved));
     } catch {}
     const stop = new AbortController();
     setProblem("");
-    fetch("/api/questions", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chunk: current.chunk }) })
+    fetch("/api/questions", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chunk: current.chunk, past: pastQuestions(notes.key) }) })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
@@ -66,5 +71,3 @@ export default function Ask() {
     </Screen>
   );
 }
-
-

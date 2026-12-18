@@ -16,6 +16,14 @@ function isTitle(t: string): boolean {
   return t.split(/\s+/).length <= 11 && /\b(?=[a-z]*[aeiouy])[a-z]{3,20}\b/i.test(t);
 }
 
+const COVER = /\b(lecture notes|not for sale|professor|prof\.|dr\.|department of|faculty of|university|course code|notes number|all rights reserved|copyright|submitted|prepared by|compiled by)\b/i;
+
+/** A title page is a page or two of names and labels at the very start. Nobody is examined on it. */
+function skipCover(pages: Page[]): Page[] {
+  let n = 0;
+  while (n < 2 && n < pages.length - 3 && pages[n].text.length < 700 && COVER.test(pages[n].text)) n++;
+  return pages.slice(n);
+}
 /** Leaves out the cover, preface, syllabus and contents pages. Nobody is examined on those. */
 function skipFront(pages: Page[]): Page[] {
   const early = Math.max(3, Math.ceil(pages.length * 0.2));
@@ -116,7 +124,7 @@ export function toChapters(raw: Page[]): Chapter[] {
   if (all.reduce((n, p) => n + p.text.length, 0) < 200) {
     throw new Error("No selectable text found. Scanned PDFs are not supported yet.");
   }
-  const pages = skipFront(all);
+  const pages = skipFront(skipCover(all));
   // A chapter starts where a heading sits near the top of a page. A contents page
   // lists several headings at once, so it is skipped.
   let starts: { at: number; title: string }[] = [];
@@ -164,4 +172,5 @@ export function toChapters(raw: Page[]): Chapter[] {
     chunks: toChunks(`c${i + 1}`, part.pages),
   }));
 }
+
 

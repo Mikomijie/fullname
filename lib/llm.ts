@@ -14,15 +14,15 @@ type Ask = {
   user: string;
   name: string; // a short name for the reply shape
   schema: object; // strict JSON schema: every field required, additionalProperties false
-  maxTokens?: number;
+  maxTokens?: number; model?: string;
 };
 
-export async function askJson<T>({ system, user, name, schema, maxTokens = 2500 }: Ask): Promise<T> {
+export async function askJson<T>({ system, user, name, schema, maxTokens = 2500, model }: Ask): Promise<T> {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new AiError("GROQ_API_KEY is missing from .env.local", 500);
 
   const request = JSON.stringify({
-    model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+    model: model || process.env.GROQ_MODEL || "openai/gpt-oss-120b",
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     max_completion_tokens: maxTokens,
     reasoning_effort: "low",
@@ -76,3 +76,4 @@ export async function askJson<T>({ system, user, name, schema, maxTokens = 2500 
     }
   }
 }
+
