@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { sections, setProgress, useNotes } from "../../../../../lib/store";
 import type { Question } from "../../../../../lib/types";
 import Practice from "../../../../try/Practice";
+import { readySample } from "../../../../../lib/sample";
 import Screen, { Missing } from "../../../Screen";
 
 // Past questions the student pasted in, so the new ones sound like their lecturer's.
@@ -35,6 +36,11 @@ export default function Ask() {
     } catch {}
     const stop = new AbortController();
     setProblem("");
+    // Ready-made sample notes come with saved questions, unless the student added past papers of their own.
+    readySample(notes.key).then((ready) => {
+      const made = ready?.questions[section];
+      if (made?.length && !pastQuestions(notes.key)) return setQuestions(made);
+      if (stop.signal.aborted) return;
     fetch("/api/questions", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chunk: current.chunk, past: pastQuestions(notes.key) }) })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
@@ -43,6 +49,7 @@ export default function Ask() {
         try { localStorage.setItem(key, JSON.stringify(body.questions)); } catch {}
       })
       .catch((e) => { if (!stop.signal.aborted) setProblem((e as Error).message); });
+    });
     return () => stop.abort();
   }, [notes, section, tries]);
 

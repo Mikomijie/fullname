@@ -28,6 +28,7 @@ export default function Chapters() {
       <div>
         <h1 className="title">{notes.name}</h1>
         <p className="study-hint">{done} of {all.length} chunks done</p>
+        <Link href={`/notes/${id}/exam`} className="study-link">Practice exam on all of it</Link>
       </div>
 
       {upTo && (
@@ -65,6 +66,7 @@ export default function Chapters() {
                   );
                 })}
               </ol>
+              <Link href={`/notes/${id}/exam?chapter=${c.id}`} className="study-link">Practice exam on this chapter</Link>
             </details>
           );
         })}

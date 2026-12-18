@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "../../lib/supabase/client";
+import { account } from "../Sync";
+import ComfortPanel from "./Comfort";
 
 const LINKS = [
   { href: "/try", label: "Add notes", icon: "M12 5v14M5 12h14" },
@@ -10,6 +14,16 @@ const LINKS = [
 /** The menu and column shared by the study screens. A side menu on laptops, a bottom bar on phones. */
 export default function Screen({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    createClient()?.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+  }, []);
+  async function leave() {
+    await account.leave();
+    await createClient()?.auth.signOut();
+    window.location.href = "/";
+  }
   return (
     <div className="study app">
       <header><Link href="/" className="brand">full marks</Link></header>
@@ -20,7 +34,18 @@ export default function Screen({ children }: { children: React.ReactNode }) {
             {l.label}
           </Link>
         ))}
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6" /></svg>
+          Comfort
+        </button>
+        {signedIn && (
+          <button type="button" onClick={leave}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" /></svg>
+            Log out
+          </button>
+        )}
       </nav>
+      {open && <ComfortPanel onClose={() => setOpen(false)} />}
       <main>{children}</main>
     </div>
   );

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { readySample } from "../../../../lib/sample";
 import { sections, setProgress, useNotes } from "../../../../lib/store";
 import { tidy } from "../../../../lib/titles";
 import type { Lesson } from "../../../../lib/types";
@@ -46,6 +47,11 @@ export default function Learn() {
     } catch {}
     const stop = new AbortController();
     setProblem("");
+    // Ready-made sample notes open from a saved lesson, with no AI wait.
+    readySample(notes.key).then((ready) => {
+      const made = ready?.lessons[section];
+      if (made) return open(made);
+      if (stop.signal.aborted) return;
     fetch("/api/teach", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chunk: current.chunk }) })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
@@ -54,6 +60,7 @@ export default function Learn() {
         open(body);
       })
       .catch((e) => { if (!stop.signal.aborted) setProblem((e as Error).message); });
+    });
     return () => stop.abort();
   }, [notes, section, tries]);
 
@@ -155,4 +162,3 @@ export default function Learn() {
     </Screen>
   );
 }
-

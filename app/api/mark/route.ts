@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AiError } from "../../../lib/llm";
+import { allow } from "../../../lib/limit";
 import { markParts } from "../../../lib/mark";
 
 export const maxDuration = 120;
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Write an answer of up to 2000 characters in each box." }, { status: 400 });
   try {
+    await allow(req, 1);
     const { parts, ...question } = body.data;
     return Response.json({ results: await markParts(question, parts) });
   } catch (e) {

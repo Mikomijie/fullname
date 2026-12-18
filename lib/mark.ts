@@ -39,7 +39,7 @@ export async function markParts(q: Marking, parts: Part[]): Promise<Result[]> {
     name: "marks",
     schema: SCHEMA,
     maxTokens: 1200,
-    model: process.env.GROQ_MARK_MODEL || "openai/gpt-oss-20b",
+    kind: "mark",
   }));
 
   let last = 0; // steps only: the part of the last step that earned a mark
@@ -57,4 +57,5 @@ export async function markParts(q: Marking, parts: Part[]): Promise<Result[]> {
     return { state: "ok", said };
   });
 }
+
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { takeFile } from "../../lib/handoff";
 import { MAX_MB, readNotes } from "../../lib/read";
+import { SAMPLES } from "../../lib/sample";
 import { saveNotes, sections } from "../../lib/store";
 import type { Chapter } from "../../lib/types";
 import Screen from "../notes/Screen";
@@ -21,6 +22,8 @@ export default function AddNotes() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
+  const [seen, setSeen] = useState(true);
+  useEffect(() => { try { setSeen(localStorage.getItem("fm:how") === "1"); } catch {} }, []);
 
   async function upload(pdf: File) {
     setBusy(true);
@@ -35,6 +38,19 @@ export default function AddNotes() {
       setMessage((e as Error).message);
     }
     setBusy(false);
+  }
+
+  async function ready(file: string) {
+    setBusy(true);
+    setMessage("Opening the sample notes...");
+    try {
+      const res = await fetch(`/sample/${file}`);
+      if (!res.ok) throw new Error();
+      await upload(new File([await res.blob()], file, { type: "application/pdf" }));
+    } catch {
+      setMessage("The sample did not open. Try again.");
+      setBusy(false);
+    }
   }
 
   async function sample() {
@@ -65,6 +81,14 @@ export default function AddNotes() {
         <h1 className="title">Add your notes</h1>
         <p className="study-hint">We split them into chapters and teach you one at a time.</p>
       </div>
+
+      {!found && !seen && (
+        <section className="how-note" aria-label="How this works">
+          <b>How this works</b>
+          <p>Your PDF is read on this device and is never uploaded. Only short pieces of your notes go to an AI to write the lesson and the questions. Photos of past papers are read the same way and are not kept.</p>
+          <button type="button" className="study-link" onClick={() => { setSeen(true); try { localStorage.setItem("fm:how", "1"); } catch {} }}>Got it</button>
+        </section>
+      )}
 
       {found ? (
         <>
@@ -118,6 +142,9 @@ export default function AddNotes() {
             Choose a PDF
             <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           </label>
+          {SAMPLES.map((s) => (
+            <button key={s.file} type="button" className="study-link" disabled={busy} onClick={() => ready(s.file)}>Try ready-made notes: {s.label}</button>
+          ))}
           <button type="button" className="study-link" disabled={busy} onClick={sample}>Try it with sample biology notes</button>
         </section>
       )}

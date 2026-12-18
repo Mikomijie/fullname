@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AiError } from "../../../lib/llm";
+import { allow } from "../../../lib/limit";
 import { teachChunk } from "../../../lib/teach";
 
 export const maxDuration = 120;
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const size = body.success ? body.data.chunk.pages.reduce((n, p) => n + p.text.length, 0) : 0;
   if (!body.success || size > 12000) return Response.json({ error: "That part of the notes could not be read." }, { status: 400 });
   try {
+    await allow(req, 1);
     return Response.json(await teachChunk(body.data.chunk));
   } catch (e) {
     const status = e instanceof AiError ? e.status : 502;
@@ -23,4 +25,3 @@ export async function POST(req: Request) {
     return Response.json({ error }, { status });
   }
 }
-
