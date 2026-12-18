@@ -33,7 +33,7 @@ Return one entry for EVERY passage, with its number. For each:
 "simpler": the same meaning again for someone who is lost: 2 or 3 very short sentences, easy words.
 "steps": the same meaning as 2 to 5 short steps or points, in the passage's order.
 "example": one everyday comparison that makes it easier to picture. It must be true.
-"word": the hardest term in the passage, and "meaning": what it means here, in simple words. Use "" for both if nothing is hard.
+"word": the hardest term in the passage, and "meaning": what it means here, in simple words. The word must appear in the passage exactly as written. Use "" for both if nothing is hard.
 "question": one short theory question the student answers in their own words, from this passage alone.
 "points": the 2 or 3 things a good answer says. Each has "point" (short and simple) and "quote" (the exact words copied from the passage that show it).
 "recap": 3 to 6 short lines a student should remember, using only facts from the passages.`;
@@ -60,10 +60,11 @@ export async function teachChunk(chunk: Chunk): Promise<Lesson> {
     return {
       ...cut,
       plain: t?.plain ?? "", simpler: t?.simpler ?? "", steps: t?.steps ?? [], example: t?.example ?? "",
-      word: t?.word ?? "", meaning: t?.meaning ?? "",
+      word: t?.word && bare(cut.text).includes(bare(t.word)) ? t.word : "", meaning: t?.word && bare(cut.text).includes(bare(t.word)) ? t.meaning : "",
       question: points.length ? t!.question : "", points,
     };
   });
 
   return { passages, recap: reply.recap };
 }
+
